@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head><meta name="viewport" content="width=device-width"></head>
+<body>
+<h2>Upload your photograph</h2>
+<input type="file" id="f" accept="image/*" capture="environment">
+<button onclick="u()">Upload</button>
+<script>
+const p=new URLSearchParams(window.location.search);
+if(Date.now()/1000>p.get("exp"))document.body.innerHTML="Expired.";
+async function u(){
+ let f=document.getElementById("f").files[0];
+ let d=new FormData();
+ d.append("UPLOADCARE_PUB_KEY","UPLOADCARE_PUBLIC_KEY");
+ d.append("file",f,`${p.get("task")}_${Date.now()}.jpg`);
+ await fetch("https://upload.uploadcare.com/base/",{method:"POST",body:d});
+ document.body.innerHTML="Thank you.";
+}
+</script>
+</body>
+</html>

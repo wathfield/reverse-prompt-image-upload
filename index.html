@@ -1,25 +1,69 @@
 <!DOCTYPE html>
-<html>
-<head><meta name="viewport" content="width=device-width"></head>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Upload Image</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
 <body>
-<h2>Upload your photograph</h2>
-<br>
-<h3>Max. file size: 10MB</h3>
-<input type="file" id="f" accept="image/*" capture="environment">
-<button onclick="u()">Upload</button>
-<!--Replace UPLOADCARE_PUBLIC_KEY with key from service accout-->
-<!--d.append("UPLOADCARE_PUB_KEY","UPLOADCARE_PUBLIC_KEY");-->
+
+<h2>Upload your photo</h2>
+<p>You can now close this page after upload.</p>
+
+<form id="uploadForm">
+  <input
+    type="file"
+    id="fileInput"
+    accept="image/*"
+    capture="environment"
+    required
+  />
+  <br><br>
+  <button type="submit">Upload</button>
+</form>
+
+<p id="status"></p>
+
 <script>
-const p=new URLSearchParams(window.location.search);
-if(Date.now()/1000>p.get("exp"))document.body.innerHTML="Expired.";
-async function u(){
- let f=document.getElementById("f").files[0];
- let d=new FormData();
- d.append("UPLOADCARE_PUB_KEY","606d4875da69cdf03b00");
- d.append("file",f,`${p.get("task")}_${Date.now()}.jpg`);
- await fetch("https://upload.uploadcare.com/base/",{method:"POST",body:d});
- document.body.innerHTML="Thank you <3";
-}
+  // 🔴 REPLACE THIS WITH YOUR GOOGLE APPS SCRIPT WEB APP URL
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbw-htS15dhnJwDSPebqenpa4Z7UeLTIywbdXs6Er7w5cSN6b2NyHDCdV7bBCjuWOjaR/exec";
+
+  document.getElementById("uploadForm").onsubmit = async (e) => {
+    e.preventDefault();
+
+    const fileInput = document.getElementById("fileInput");
+    const status = document.getElementById("status");
+    const file = fileInput.files[0];
+
+    if (!file) return;
+
+    status.innerText = "Uploading…";
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result.split(",")[1];
+
+      const data = new URLSearchParams();
+      data.append("file", base64);
+      data.append("filename", file.name);
+      data.append("mimeType", file.type);
+
+      try {
+        await fetch(ENDPOINT, {
+          method: "POST",
+          body: data
+        });
+
+        status.innerText = "Upload successful. Thank you!";
+      } catch (err) {
+        status.innerText = "Upload failed.";
+      }
+    };
+
+    reader.readAsDataURL(file);
+  };
 </script>
+
 </body>
 </html>
+

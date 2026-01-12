@@ -8,7 +8,7 @@
 <body>
 
 <h2>Upload your photo</h2>
-<p>You can now close this page after upload.</p>
+<p>Please select the photo you took for this task.</p>
 
 <form id="uploadForm">
   <input
@@ -25,9 +25,27 @@
 <p id="status"></p>
 
 <script>
-  // 🔴 REPLACE THIS WITH YOUR GOOGLE APPS SCRIPT WEB APP URL
+  // ===============================
+  // 1️ READ TASK ID FROM QR URL
+  // ===============================
+  const params = new URLSearchParams(window.location.search);
+  const task = params.get("task");
+
+  if (!task) {
+    document.getElementById("status").innerText =
+      "Invalid upload link. No task ID found.";
+    throw new Error("Missing task ID");
+  }
+
+  // ===============================
+  // 2️ GOOGLE APPS SCRIPT ENDPOINT
+  // ===============================
+  // REPLACE WITH YOUR DEPLOYED WEB APP URL
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbw-htS15dhnJwDSPebqenpa4Z7UeLTIywbdXs6Er7w5cSN6b2NyHDCdV7bBCjuWOjaR/exec";
 
+  // ===============================
+  // 3 HANDLE FORM SUBMISSION
+  // ===============================
   document.getElementById("uploadForm").onsubmit = async (e) => {
     e.preventDefault();
 
@@ -35,18 +53,26 @@
     const status = document.getElementById("status");
     const file = fileInput.files[0];
 
-    if (!file) return;
+    if (!file) {
+      status.innerText = "No file selected.";
+      return;
+    }
 
     status.innerText = "Uploading…";
 
     const reader = new FileReader();
+
     reader.onload = async () => {
       const base64 = reader.result.split(",")[1];
 
+      // ===============================
+      // 4️ BUILD POST PAYLOAD
+      // ===============================
       const data = new URLSearchParams();
       data.append("file", base64);
       data.append("filename", file.name);
       data.append("mimeType", file.type);
+      data.append("task", task); // task ↔ image binding
 
       try {
         await fetch(ENDPOINT, {
@@ -55,8 +81,9 @@
         });
 
         status.innerText = "Upload successful. Thank you!";
+        document.getElementById("uploadForm").style.display = "none";
       } catch (err) {
-        status.innerText = "Upload failed.";
+        status.innerText = "Upload failed. Please try again.";
       }
     };
 
@@ -66,4 +93,3 @@
 
 </body>
 </html>
-
